@@ -89,6 +89,15 @@ export function getPaymentIcon(
         name={iconValue}
         className={className}
         title={altName || paymentType || iconValue}
+        style={
+          paymentType === PAYMENT_TYPES.ALIPAY
+            ? {
+                color: PAYMENT_ICON_COLORS.alipay,
+                backgroundColor: '#fff',
+                borderRadius: '20%',
+              }
+            : undefined
+        }
       />
     )
   }
@@ -102,7 +111,11 @@ export function getPaymentIcon(
       return (
         <IconAlipay
           className={className}
-          style={{ color: PAYMENT_ICON_COLORS[PAYMENT_TYPES.ALIPAY] }}
+          style={{
+            color: PAYMENT_ICON_COLORS[PAYMENT_TYPES.ALIPAY],
+            backgroundColor: '#fff',
+            borderRadius: '20%',
+          }}
         />
       )
     case PAYMENT_TYPES.WECHAT:

@@ -45,7 +45,7 @@ export function RedemptionCodeCard(props: RedemptionCodeCardProps) {
       icon={<Gift />}
       iconTone='warning'
       disableHoverEffect
-      className='min-w-0 rounded-2xl border-border/80 shadow-sm'
+      className='border-border/80 min-w-0 rounded-2xl shadow-sm'
       titleClassName='text-base sm:text-base'
       contentClassName='space-y-3'
     >
@@ -84,7 +84,6 @@ export function RedemptionCodeCard(props: RedemptionCodeCardProps) {
           <Button
             type='submit'
             disabled={props.redeeming}
-            variant='secondary'
             className='h-10 w-full rounded-lg'
           >
             {props.redeeming && <Loader2 className='size-4 animate-spin' />}

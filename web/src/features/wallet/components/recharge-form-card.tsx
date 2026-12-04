@@ -16,14 +16,18 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Loader2, WalletCards } from 'lucide-react'
+import { Loader2, Receipt, WalletCards } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from '@/components/ui/input-group'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TitledCard } from '@/components/ui/titled-card'
@@ -33,15 +37,18 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { formatNumber } from '@/lib/format'
+import { formatLocalCurrencyAmount } from '@/lib/currency'
 import { cn } from '@/lib/utils'
+import { useSystemConfigStore } from '@/stores/system-config-store'
 
+import { PAYMENT_TYPES } from '../constants'
 import {
   formatCurrency,
   getDiscountLabel,
   getPaymentIcon,
   getMinTopupAmount,
   calculatePresetPricing,
+  getDefaultPaymentType,
 } from '../lib'
 import type {
   PaymentMethod,
@@ -74,6 +81,8 @@ interface RechargeFormCardProps {
   waffoMinTopup?: number
   onWaffoMethodSelect?: (method: WaffoPayMethod, index: number) => void
   enableWaffoPancakeTopup?: boolean
+  onShowHistory?: () => void
+  paymentType?: string
 }
 
 export function RechargeFormCard({
@@ -98,8 +107,11 @@ export function RechargeFormCard({
   waffoMinTopup,
   onWaffoMethodSelect,
   enableWaffoPancakeTopup,
+  onShowHistory,
+  paymentType,
 }: RechargeFormCardProps) {
   const { t } = useTranslation()
+  useSystemConfigStore((state) => state.config.currency)
   const [localAmount, setLocalAmount] = useState(topupAmount.toString())
 
   useEffect(() => {
@@ -128,16 +140,46 @@ export function RechargeFormCard({
   const hasWaffoPaymentMethods =
     Array.isArray(waffoPayMethods) && waffoPayMethods.length > 0
   const minTopup = getMinTopupAmount(topupInfo)
+  const currentPaymentType = paymentType || getDefaultPaymentType(topupInfo)
+  let paymentSymbol = '¥'
+  let paymentCurrency = 'CNY'
+  if (currentPaymentType === PAYMENT_TYPES.STRIPE) {
+    paymentSymbol = '$'
+    paymentCurrency = 'USD'
+  } else if (
+    currentPaymentType === PAYMENT_TYPES.WAFFO ||
+    currentPaymentType === PAYMENT_TYPES.WAFFO_PANCAKE
+  ) {
+    // These providers have a separately configured settlement currency.
+    paymentSymbol = ''
+    paymentCurrency = ''
+  }
+  const historyAction = onShowHistory ? (
+    <Button
+      variant='outline'
+      size='sm'
+      onClick={onShowHistory}
+      className='h-auto min-h-8 max-w-36 gap-2 rounded-lg whitespace-normal'
+    >
+      <Receipt className='size-4' aria-hidden='true' />
+      {t('Order History')}
+    </Button>
+  ) : undefined
 
   if (loading) {
     return (
       <Card
         data-card-hover='false'
-        className='gap-0 overflow-hidden rounded-2xl border-border/80 py-0 shadow-sm'
+        className='border-border/80 gap-0 overflow-hidden rounded-2xl py-0 shadow-sm'
       >
         <CardHeader className='border-b p-3 !pb-3 sm:p-5 sm:!pb-5'>
-          <Skeleton className='h-6 w-32' />
-          <Skeleton className='mt-2 h-4 w-48' />
+          <div className='flex items-start justify-between gap-3'>
+            <div className='min-w-0'>
+              <Skeleton className='h-6 w-24 sm:w-32' />
+              <Skeleton className='mt-2 h-4 w-32 sm:w-48' />
+            </div>
+            {historyAction}
+          </div>
         </CardHeader>
         <CardContent className='space-y-4 p-3 sm:space-y-6 sm:p-5'>
           <div className='space-y-4 sm:space-y-6'>
@@ -147,7 +189,7 @@ export function RechargeFormCard({
               <div className='grid grid-cols-3 gap-2 sm:gap-3'>
                 {Array.from({ length: 6 }, (_, index) => `preset-${index}`).map(
                   (key) => (
-                    <Skeleton key={key} className='h-24 rounded-xl sm:h-28' />
+                    <Skeleton key={key} className='h-20 rounded-xl sm:h-24' />
                   )
                 )}
               </div>
@@ -180,8 +222,10 @@ export function RechargeFormCard({
       description={t('Choose an amount and payment method')}
       icon={<WalletCards className='h-4 w-4' />}
       iconTone='success'
+      action={historyAction}
+      headerClassName='[&>div]:flex-row [&>div>div:last-child]:w-auto'
       disableHoverEffect
-      className='rounded-2xl border-border/80 shadow-sm'
+      className='border-border/80 rounded-2xl shadow-sm'
       contentClassName='space-y-4 sm:space-y-6'
     >
       {/* Online Topup Section */}
@@ -217,7 +261,7 @@ export function RechargeFormCard({
                           aria-pressed={selectedPreset === preset.value}
                           variant='outline'
                           className={cn(
-                            'flex h-auto min-h-24 min-w-0 flex-col items-start justify-start rounded-xl px-2 py-3 text-left whitespace-normal motion-safe:transition-colors sm:min-h-28 sm:p-4',
+                            'flex h-auto min-h-20 min-w-0 flex-col items-start justify-center rounded-xl px-2 py-2.5 text-left whitespace-normal motion-safe:transition-colors sm:min-h-24 sm:px-4 sm:py-3',
                             selectedPreset === preset.value
                               ? 'border-primary bg-primary/5 ring-1 ring-primary/20 dark:bg-primary/10'
                               : 'border-border/80 hover:border-primary/40 hover:bg-muted/40'
@@ -225,11 +269,13 @@ export function RechargeFormCard({
                           onClick={() => onSelectPreset(preset)}
                         >
                           <div className='flex w-full min-w-0 flex-wrap items-center justify-between gap-1'>
-                            <div className='min-w-0 text-sm font-semibold tabular-nums [overflow-wrap:anywhere] sm:text-xl'>
-                              {formatNumber(displayValue)}
+                            <div className='min-w-0 text-sm font-semibold [overflow-wrap:anywhere] tabular-nums sm:text-xl'>
+                              {formatLocalCurrencyAmount(displayValue, {
+                                abbreviate: false,
+                              })}
                             </div>
                             {hasDiscount && (
-                              <div className='text-xs font-medium text-success'>
+                              <div className='text-success text-xs font-medium'>
                                 {getDiscountLabel(discount, t)}
                               </div>
                             )}
@@ -260,36 +306,57 @@ export function RechargeFormCard({
                 </div>
               )}
 
-              <div className='space-y-2.5 sm:space-y-3'>
-                <Label
-                  htmlFor='topup-amount'
-                  className='text-muted-foreground text-xs font-medium tracking-wider uppercase'
-                >
-                  {t('Custom Amount')}
-                </Label>
-                <div className='grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center'>
-                  <Input
+              <div className='bg-muted/30 border-border/60 flex min-w-0 flex-col gap-4 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5'>
+                <div className='min-w-0'>
+                  <Label
+                    htmlFor='topup-amount'
+                    className='text-sm font-semibold'
+                  >
+                    {t('Custom Amount')}
+                  </Label>
+                  <p
+                    id='topup-amount-hint'
+                    className='text-muted-foreground mt-1 text-xs'
+                  >
+                    {t('Enter your preferred top-up amount')}
+                  </p>
+                </div>
+                <InputGroup className='bg-background h-12 w-full rounded-xl shadow-sm sm:w-1/2'>
+                  <InputGroupAddon className='pl-4 text-lg' aria-hidden='true'>
+                    $
+                  </InputGroupAddon>
+                  <InputGroupInput
                     id='topup-amount'
                     type='number'
                     value={localAmount}
                     onChange={(e) => handleAmountChange(e.target.value)}
                     min={minTopup}
                     placeholder={t('Minimum {{amount}}', { amount: minTopup })}
-                    className='h-9 text-base sm:h-10 sm:text-lg'
+                    aria-describedby='topup-amount-hint topup-payment-amount'
+                    className='h-full min-w-0 text-base sm:text-lg'
                   />
-                  <div className='bg-muted/30 flex min-h-9 items-center justify-between gap-2 rounded-md border px-3 lg:min-w-52'>
-                    <span className='text-muted-foreground truncate text-xs'>
-                      {t('Amount to pay:')}
+                  <InputGroupAddon
+                    align='inline-end'
+                    className='max-w-[60%] min-w-0 pr-3'
+                  >
+                    <span
+                      id='topup-payment-amount'
+                      aria-live='polite'
+                      aria-busy={calculating}
+                      className='bg-muted text-muted-foreground min-w-0 rounded-md px-2 py-1 text-xs [overflow-wrap:anywhere] tabular-nums sm:text-sm'
+                    >
+                      <span className='sr-only'>{t('Amount to pay:')} </span>
+                      {calculating ? (
+                        <Skeleton className='h-5 w-16' />
+                      ) : (
+                        <>
+                          ≈ {paymentSymbol}
+                          {formatCurrency(paymentAmount)} {paymentCurrency}
+                        </>
+                      )}
                     </span>
-                    {calculating ? (
-                      <Skeleton className='h-5 w-16' />
-                    ) : (
-                      <span className='text-sm font-semibold'>
-                        {formatCurrency(paymentAmount)}
-                      </span>
-                    )}
-                  </div>
-                </div>
+                  </InputGroupAddon>
+                </InputGroup>
               </div>
 
               <div className='space-y-2.5 sm:space-y-3'>
@@ -297,7 +364,7 @@ export function RechargeFormCard({
                   {t('Payment Method')}
                 </Label>
                 {hasStandardPaymentMethods ? (
-                  <div className='grid grid-cols-2 gap-1.5 sm:gap-3 lg:grid-cols-3'>
+                  <div className='grid grid-cols-2 gap-x-1.5 gap-y-2 sm:gap-x-3 lg:grid-cols-3'>
                     {topupInfo?.pay_methods?.map((method) => {
                       const minTopup = Math.max(
                         method.min_topup || 0,
@@ -325,7 +392,7 @@ export function RechargeFormCard({
                               ? `${method.name}. ${disabledReason}`
                               : method.name
                           }
-                          className='min-h-14 min-w-0 justify-start gap-2 rounded-lg px-3 py-2 text-left'
+                          className='mx-auto min-h-12 w-full min-w-0 justify-center gap-2 rounded-lg px-2 py-2 text-center sm:w-2/3'
                         >
                           {paymentLoading === method.type ? (
                             <Loader2 className='h-4 w-4 animate-spin' />
@@ -337,7 +404,7 @@ export function RechargeFormCard({
                               method.name
                             )
                           )}
-                          <span className='flex min-w-0 flex-col items-start gap-0.5'>
+                          <span className='flex min-w-0 flex-col items-center gap-0.5'>
                             <span className='max-w-full truncate'>
                               {method.name}
                             </span>

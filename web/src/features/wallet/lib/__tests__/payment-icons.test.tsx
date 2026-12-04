@@ -36,7 +36,7 @@ test.each([
   }
 )
 
-test('an admin-configured Simple Icon still resolves through the lazy icon loader', async () => {
+test('a configured Alipay icon uses the blue and white brand palette', async () => {
   render(
     getPaymentIcon(
       PAYMENT_TYPES.ALIPAY,
@@ -47,4 +47,8 @@ test('an admin-configured Simple Icon still resolves through the lazy icon loade
   )
   const title = await screen.findByTitle('Configured Alipay')
   expect(title.closest('svg')).toHaveClass('h-4', 'w-4')
+  expect(title.closest('svg')).toHaveStyle({
+    color: PAYMENT_ICON_COLORS.alipay,
+    backgroundColor: '#fff',
+  })
 })

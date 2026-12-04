@@ -1,4 +1,3 @@
-import { Receipt } from 'lucide-react'
 /*
 Copyright (C) 2023-2026 QuantumNous
 
@@ -21,7 +20,6 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SectionPageLayout } from '@/components/layout'
-import { Button } from '@/components/ui/button'
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { getSelf } from '@/lib/api'
@@ -282,17 +280,6 @@ export function Wallet(props: WalletProps) {
     <>
       <SectionPageLayout>
         <SectionPageLayout.Title>{t('Wallet')}</SectionPageLayout.Title>
-        <SectionPageLayout.Actions>
-          <Button
-            variant='outline'
-            size='sm'
-            onClick={() => setBillingDialogOpen(true)}
-            className='gap-2 rounded-lg'
-          >
-            <Receipt className='size-4' />
-            {t('Order History')}
-          </Button>
-        </SectionPageLayout.Actions>
         <SectionPageLayout.Content>
           <div className='mx-auto flex w-full max-w-7xl flex-col gap-4 sm:gap-5'>
             <WalletStatsCard user={user} loading={userLoading} />
@@ -303,6 +290,8 @@ export function Wallet(props: WalletProps) {
                 className='flex min-w-0 scroll-mt-4 flex-col gap-4'
               >
                 <RechargeFormCard
+                  onShowHistory={() => setBillingDialogOpen(true)}
+                  paymentType={getCurrentPaymentType()}
                   topupInfo={topupInfo}
                   presetAmounts={presetAmounts}
                   selectedPreset={selectedPreset}

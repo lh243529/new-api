@@ -29,6 +29,10 @@ import en from '@/i18n/locales/en.json'
 import zh from '@/i18n/locales/zh.json'
 import { api } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth-store'
+import {
+  DEFAULT_CURRENCY_CONFIG,
+  useSystemConfigStore,
+} from '@/stores/system-config-store'
 
 import { AffiliateRewardsCard } from '../components/affiliate-rewards-card'
 import { RechargeFormCard } from '../components/recharge-form-card'
@@ -115,18 +119,18 @@ it.each([
         />
       </I18nextProvider>
     )
-    expect(screen.getByRole('button', { name: /^100 / })).toHaveTextContent(
+    expect(screen.getByRole('button', { name: /^\$100 / })).toHaveTextContent(
       `优惠 20%支付 ${paid} • 节省 ${saved}`
     )
-    expect(screen.getByRole('button', { name: /^20 / })).toHaveTextContent(
+    expect(screen.getByRole('button', { name: /^\$20 / })).toHaveTextContent(
       `支付 ${full}`
     )
     expect(screen.getByPlaceholderText('最低 1')).toBeVisible()
     await act(() => i18n.changeLanguage('en'))
-    expect(screen.getByRole('button', { name: /^100 / })).toHaveTextContent(
+    expect(screen.getByRole('button', { name: /^\$100 / })).toHaveTextContent(
       `20% OFFPay ${paid} • Save ${saved}`
     )
-    expect(screen.getByRole('button', { name: /^20 / })).toHaveTextContent(
+    expect(screen.getByRole('button', { name: /^\$20 / })).toHaveTextContent(
       `Pay ${full}`
     )
     expect(screen.getByPlaceholderText('Minimum 1')).toBeVisible()
@@ -309,6 +313,85 @@ const onlineTopup: TopupInfo = {
 
 afterEach(() => {
   useAuthStore.getState().auth.setUser(null)
+  useSystemConfigStore
+    .getState()
+    .setConfig({ currency: { ...DEFAULT_CURRENCY_CONFIG } })
+})
+
+it.each([
+  { displayType: 'USD' as const, rate: 1, expected: '$10' },
+  { displayType: 'CNY' as const, rate: 6.6, expected: '¥66' },
+  { displayType: 'CUSTOM' as const, rate: 2, expected: '€ 20' },
+  { displayType: 'TOKENS' as const, rate: 1, expected: '$10' },
+])(
+  'adds the configured $displayType symbol without converting the preset twice',
+  async ({ displayType, rate, expected }) => {
+    await i18n.changeLanguage('en')
+    useSystemConfigStore.getState().setConfig({
+      currency: {
+        ...DEFAULT_CURRENCY_CONFIG,
+        quotaDisplayType: displayType,
+        usdExchangeRate: rate,
+        customCurrencySymbol: '€',
+      },
+    })
+    render(
+      <I18nextProvider i18n={i18n}>
+        <RechargeFormCard
+          topupInfo={onlineTopup}
+          presetAmounts={[{ value: 10 }]}
+          selectedPreset={10}
+          topupAmount={10}
+          paymentAmount={66}
+          usdExchangeRate={rate}
+          calculating={false}
+          paymentLoading={null}
+          onSelectPreset={vi.fn()}
+          onTopupAmountChange={vi.fn()}
+          onPaymentMethodSelect={vi.fn()}
+        />
+      </I18nextProvider>
+    )
+    expect(screen.getByText(expected)).toBeVisible()
+  }
+)
+
+it('keeps history available while loading and when online top-up is disabled', async () => {
+  await i18n.changeLanguage('en')
+  const user = userEvent.setup()
+  const onShowHistory = vi.fn()
+  const props = {
+    topupInfo: null,
+    presetAmounts: [],
+    selectedPreset: null,
+    topupAmount: 1,
+    paymentAmount: 6.6,
+    calculating: false,
+    paymentLoading: null,
+    onShowHistory,
+    onSelectPreset: vi.fn(),
+    onTopupAmountChange: vi.fn(),
+    onPaymentMethodSelect: vi.fn(),
+  }
+  const view = render(
+    <I18nextProvider i18n={i18n}>
+      <RechargeFormCard {...props} loading />
+    </I18nextProvider>
+  )
+  await user.click(screen.getByRole('button', { name: 'Order History' }))
+  expect(onShowHistory).toHaveBeenCalledOnce()
+  view.rerender(
+    <I18nextProvider i18n={i18n}>
+      <RechargeFormCard {...props} />
+    </I18nextProvider>
+  )
+  expect(
+    screen.getByText(
+      'Online topup is not enabled. Please use redemption code or contact administrator.'
+    )
+  ).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Order History' }))
+  expect(onShowHistory).toHaveBeenCalledTimes(2)
 })
 
 it('submits a redemption by keyboard and prevents submissions when disabled or processing', async () => {
@@ -341,6 +424,9 @@ it('submits a redemption by keyboard and prevents submissions when disabled or p
   )
   expect(input).toBeDisabled()
   expect(screen.getByRole('button', { name: 'Redeem' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Redeem' })).toHaveClass(
+    'bg-primary'
+  )
   await user.click(screen.getByRole('button', { name: 'Redeem' }))
   expect(onRedeem).toHaveBeenCalledOnce()
   view.rerender(
@@ -361,6 +447,7 @@ it('keeps preset selection and payment dispatch available and blocks duplicate p
   const user = userEvent.setup()
   const onSelectPreset = vi.fn()
   const onPaymentMethodSelect = vi.fn()
+  const onTopupAmountChange = vi.fn()
   const props = {
     topupInfo: onlineTopup,
     presetAmounts: [
@@ -371,7 +458,7 @@ it('keeps preset selection and payment dispatch available and blocks duplicate p
     ],
     selectedPreset: 20,
     topupAmount: 20,
-    onTopupAmountChange: vi.fn(),
+    onTopupAmountChange,
     paymentAmount: 20,
     calculating: false,
     paymentLoading: null,
@@ -383,12 +470,30 @@ it('keeps preset selection and payment dispatch available and blocks duplicate p
       <RechargeFormCard {...props} />
     </I18nextProvider>
   )
-  const selected = screen.getByRole('button', { name: /^20 / })
+  const selected = screen.getByRole('button', { name: /^\$20 / })
   expect(selected).toHaveAttribute('aria-pressed', 'true')
-  const preset = screen.getByRole('button', { name: /^50 / })
+  expect(selected).toHaveClass('min-h-20', 'sm:min-h-24')
+  const preset = screen.getByRole('button', { name: /^\$50 / })
   expect(preset).toHaveAttribute('aria-pressed', 'false')
   await user.click(preset)
   expect(onSelectPreset).toHaveBeenCalledWith({ value: 50 })
+  expect(screen.getByRole('button', { name: 'Alipay' })).toHaveClass(
+    'w-full',
+    'sm:w-2/3',
+    'justify-center'
+  )
+  const amountInput = screen.getByRole('spinbutton', { name: 'Custom Amount' })
+  const amountGroup = amountInput.closest('[data-slot="input-group"]')
+  expect(amountGroup).toHaveClass('w-full', 'sm:w-1/2')
+  expect(within(amountGroup as HTMLElement).getByText('$')).toBeVisible()
+  expect(
+    within(amountGroup as HTMLElement).getByText(/≈ ¥20 CNY/)
+  ).toBeVisible()
+  await user.clear(amountInput)
+  expect(amountInput).toHaveDisplayValue('')
+  expect(onTopupAmountChange).toHaveBeenLastCalledWith(0)
+  await user.type(amountInput, '7')
+  expect(onTopupAmountChange).toHaveBeenLastCalledWith(7)
   await user.click(screen.getByRole('button', { name: 'Alipay' }))
   expect(onPaymentMethodSelect).toHaveBeenCalledWith(onlineTopup.pay_methods[0])
   view.rerender(
@@ -397,6 +502,9 @@ it('keeps preset selection and payment dispatch available and blocks duplicate p
     </I18nextProvider>
   )
   expect(screen.getByRole('button', { name: 'Alipay' })).toBeDisabled()
+  expect(
+    screen.getByRole('spinbutton', { name: 'Custom Amount' })
+  ).toHaveDisplayValue('7')
   await user.click(screen.getByRole('button', { name: 'Alipay' }))
   expect(onPaymentMethodSelect).toHaveBeenCalledOnce()
 })
@@ -671,7 +779,13 @@ it('refreshes the wallet balance and clears the standalone redemption form only 
   expect(
     get.mock.calls.filter(([url]) => url === '/api/user/self').length
   ).toBeGreaterThan(1)
-  await user.click(screen.getByRole('button', { name: 'Order History' }))
+  const historyButton = screen.getByRole('button', { name: 'Order History' })
+  const fundsHeader = historyButton.closest('[data-slot="card-header"]')
+  expect(
+    within(fundsHeader as HTMLElement).getByText('Add Funds')
+  ).toBeVisible()
+  expect(fundsHeader?.firstElementChild).toHaveClass('sm:justify-between')
+  await user.click(historyButton)
   expect(
     await screen.findByRole('dialog', { name: 'Billing History' })
   ).toBeVisible()
