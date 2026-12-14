@@ -40,12 +40,16 @@ export function applyPageTitleToDom(title: string) {
   if (metaTitle) metaTitle.content = title
 }
 
+export function clearHomepageMetadata() {
+  document.head.querySelectorAll('[data-home]').forEach((tag) => tag.remove())
+}
+
 export function applySystemTitleToDom(name: string) {
-  // The static Open Graph title stays unchanged when other pages use the site name.
   const title =
     window.location.pathname === '/'
-      ? document.querySelector<HTMLMetaElement>('meta[property="og:title"]')
-          ?.content || document.title
+      ? document.querySelector<HTMLMetaElement>(
+          'meta[data-home][property="og:title"]'
+        )?.content || name
       : name
   applyPageTitleToDom(title)
 }

@@ -1,45 +1,65 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="google" content="notranslate" />
 
-    <!-- Primary Meta Tags -->
-    <title>奇流 - 专业高效的 API 聚合与转发生态平台</title>
-    <meta name="title" content="奇流 - 专业高效的 API 聚合与转发生态平台" />
-    <meta
-      name="description"
-      content="奇流（QiLiu）提供稳定、高效的接口聚合、大模型调度与中转分发服务，助力开发者快速接入多模态 AI 能力与业务系统。"
-    />
-    <meta
-      name="keywords"
-      content="奇流,QiLiu,奇流API,API接口,API聚合,接口转发生态"
-    />
     <meta name="baidu-site-verification" content="codeva-KmlPpZN5Om" />
-
-    <!-- Open Graph -->
+    <!--home-head-->
+    <title>奇流API（QiLiu）- AI 大模型 API 聚合与中转平台</title>
     <meta
+      name="title"
+      content="奇流API（QiLiu）- AI 大模型 API 聚合与中转平台"
+    />
+    <meta
+      data-home
+      name="description"
+      content="奇流API（QiLiu）是面向开发者的 AI 大模型 API 聚合与中转平台，通过统一接口接入多家大模型服务，支持应用开发、编程工具接入与用量管理，让 AI 应用开发更简单。"
+    />
+    <meta
+      data-home
+      name="keywords"
+      content="奇流,奇流API,QiLiu,QiLiu API,AI大模型API,API聚合,API中转"
+    />
+    <meta
+      data-home
       property="og:title"
-      content="奇流 - 专业高效的 API 聚合与转发生态平台"
+      content="奇流API（QiLiu）- AI 大模型 API 聚合与中转平台"
     />
     <meta
+      data-home
       property="og:description"
-      content="奇流（QiLiu）提供稳定、高效的接口聚合、大模型调度与中转分发服务，助力开发者快速接入多模态 AI 能力与业务系统。"
+      content="奇流API（QiLiu）是面向开发者的 AI 大模型 API 聚合与中转平台，通过统一接口接入多家大模型服务，支持应用开发、编程工具接入与用量管理，让 AI 应用开发更简单。"
     />
-    <meta property="og:url" content="https://qiliu.top" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="奇流" />
-
-    <script type="application/ld+json">
+    <meta data-home property="og:url" content="https://qiliu.top/" />
+    <meta data-home property="og:type" content="website" />
+    <meta data-home property="og:site_name" content="奇流" />
+    <link data-home rel="canonical" href="https://qiliu.top/" />
+    <script data-home type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "奇流",
-        "alternateName": ["QiLiu", "奇流API"],
-        "url": "https://qiliu.top/"
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://qiliu.top/#organization",
+            "name": "奇流",
+            "alternateName": ["QiLiu", "奇流API", "QiLiu API"],
+            "url": "https://qiliu.top/"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://qiliu.top/#website",
+            "name": "奇流",
+            "alternateName": ["QiLiu", "奇流API", "QiLiu API"],
+            "url": "https://qiliu.top/",
+            "inLanguage": "zh-CN",
+            "publisher": { "@id": "https://qiliu.top/#organization" }
+          }
+        ]
       }
     </script>
+    <!--/home-head-->
 
     <meta name="theme-color" content="#fff" />
     <!-- Resolve the theme before first paint so the page never flashes light
@@ -64,6 +84,39 @@
   </head>
 
   <body>
-    <div id="root" translate="no" class="notranslate"></div>
+    <div id="root" translate="no" class="notranslate">
+      <!--home-body-->
+      <main
+        class="landing-animate-fade-in text-foreground mx-auto max-w-3xl px-6 py-16 leading-relaxed"
+      >
+        <h1 class="text-2xl font-bold tracking-tight md:text-3xl">
+          奇流API（QiLiu）- AI 大模型 API 聚合与中转平台
+        </h1>
+        <p class="mt-4">
+          奇流（QiLiu）通过统一接口连接多家 AI
+          大模型，支持工具配置、应用接入和用量管理。
+        </p>
+        <h2 class="mt-8 text-lg font-semibold">多家模型，一处接入</h2>
+        <p>通过奇流接入多家模型服务，按任务选择合适的模型。</p>
+        <h2 class="mt-8 text-lg font-semibold">常用工具，轻松配置</h2>
+        <p>为 Cherry Studio、CC Switch 等工具配置对应的接口地址与 API 密钥。</p>
+        <h2 class="mt-8 text-lg font-semibold">应用开发，接入有章</h2>
+        <p>按客户端或 SDK 的配置要求，设置接口地址、密钥和模型名称。</p>
+        <h2 class="mt-8 text-lg font-semibold">每次使用，清楚可查</h2>
+        <p>在控制台查看余额、调用记录和用量费用，了解自己的使用情况。</p>
+        <h2 class="mt-8 text-lg font-semibold">三步，把模型接入你的工作流</h2>
+        <ol class="list-decimal pl-5">
+          <li>创建奇流账号，在钱包补充余额。</li>
+          <li>在密钥管理中创建用于调用的密钥。</li>
+          <li>按配置要求填入接口地址、密钥和模型，开始使用。</li>
+        </ol>
+        <!--home-pricing--><a
+          class="mt-8 inline-block underline"
+          href="/pricing"
+          >查看模型价格</a
+        ><!--/home-pricing-->
+      </main>
+      <!--/home-body-->
+    </div>
   </body>
 </html>

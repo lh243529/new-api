@@ -66,6 +66,15 @@ describe('home hero layout', () => {
     ).toBeInTheDocument()
   })
 
+  it('omits the pricing link when the model list is not public', () => {
+    render(<Hero showPricing={false} />)
+    expect(screen.queryByRole('link', { name: /View Pricing/ })).toBeNull()
+    expect(screen.getByRole('link', { name: /Get Started/ })).toHaveAttribute(
+      'href',
+      '/sign-up'
+    )
+  })
+
   it('keeps the dashboard action without a home hero docs button', () => {
     render(<Hero isAuthenticated />)
 

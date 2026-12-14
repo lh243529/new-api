@@ -28,7 +28,7 @@ export function HowItWorks() {
     {
       num: '1',
       title: t('Sign up and add funds'),
-      desc: t('Create your QiFlow account and add funds in your wallet.'),
+      desc: t('Create your QiLiu account and add funds in your wallet.'),
       icon: <Wallet aria-hidden='true' className='size-6' strokeWidth={1.5} />,
     },
     {

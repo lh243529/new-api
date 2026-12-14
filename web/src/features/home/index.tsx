@@ -22,7 +22,9 @@ import { useTranslation } from 'react-i18next'
 import { PublicLayout } from '@/components/layout'
 import { RichContent } from '@/components/rich-content'
 import { useTheme } from '@/context/theme-provider'
+import { useStatus } from '@/hooks/use-status'
 import { isLikelyHtml } from '@/lib/content-format'
+import { getModuleAccessFromStatus } from '@/lib/nav-modules'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { CTA, Features, Hero, HowItWorks, Stats } from './components'
@@ -32,7 +34,6 @@ import { useHomePageContent } from './hooks'
 import { useHomepageTitle } from './hooks/use-homepage-title'
 
 export function Home() {
-  useHomepageTitle()
   const { i18n, t } = useTranslation()
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const meteorChannelRef = useRef<MeteorInteractionChannel>({
@@ -43,6 +44,11 @@ export function Home() {
   const { auth } = useAuthStore()
   const isAuthenticated = !!auth.user
   const { content, isLoaded, isUrl } = useHomePageContent()
+
+  useHomepageTitle(isLoaded ? !content : null)
+  const { status } = useStatus()
+  const pricing = getModuleAccessFromStatus(status, 'pricing')
+  const showPricing = !!status && pricing.enabled && !pricing.requireAuth
 
   const syncIframePreferences = useCallback(() => {
     try {
@@ -137,12 +143,13 @@ export function Home() {
         <div className='relative z-10'>
           <Hero
             isAuthenticated={isAuthenticated}
+            showPricing={showPricing}
             meteorChannel={meteorChannelRef.current}
           />
           <Stats />
           <Features />
           <HowItWorks />
-          <CTA isAuthenticated={isAuthenticated} />
+          <CTA isAuthenticated={isAuthenticated} showPricing={showPricing} />
         </div>
       </div>
     </PublicLayout>

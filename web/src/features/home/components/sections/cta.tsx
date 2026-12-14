@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button'
 interface CTAProps {
   className?: string
   isAuthenticated?: boolean
+  showPricing?: boolean
 }
 
 export function CTA(props: CTAProps) {
@@ -63,12 +64,12 @@ export function CTA(props: CTAProps) {
           {t('Many models, one flow.')}
           <br />
           <span className='bg-gradient-to-r from-blue-600 via-violet-600 to-purple-600 bg-clip-text text-transparent dark:from-blue-400 dark:via-violet-400 dark:to-purple-400'>
-            {t('Start here with QiFlow.')}
+            {t('Start here with QiLiu.')}
           </span>
         </h2>
         <p className='text-muted-foreground/80 mx-auto mt-5 max-w-md text-sm leading-relaxed md:text-base'>
           {t(
-            'Pick a model, connect your tool or app, and make your next API call through QiFlow.'
+            'Pick a model, connect your tool or app, and make your next API call through QiLiu.'
           )}
         </p>
         <div className='mt-8 flex items-center justify-center gap-3'>
@@ -76,13 +77,15 @@ export function CTA(props: CTAProps) {
             {t('Get Started')}
             <ArrowRight className='ml-1 size-3.5 transition-transform duration-200 group-hover:translate-x-0.5' />
           </Button>
-          <Button
-            variant='outline'
-            className='border-border/50 hover:border-border hover:bg-muted/50 rounded-lg'
-            render={<Link to='/pricing' />}
-          >
-            {t('View Pricing')}
-          </Button>
+          {props.showPricing !== false && (
+            <Button
+              variant='outline'
+              className='border-border/50 hover:border-border hover:bg-muted/50 rounded-lg'
+              render={<Link to='/pricing' />}
+            >
+              {t('View Pricing')}
+            </Button>
+          )}
         </div>
       </AnimateInView>
     </section>

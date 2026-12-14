@@ -46,14 +46,14 @@ export function Features() {
       num: '01',
       title: t('Many models, one connection'),
       desc: t(
-        'Access multiple model providers through QiFlow and choose the right model for each task.'
+        'Access multiple model providers through QiLiu and choose the right model for each task.'
       ),
       span: 'md:col-span-2',
       visual: (
         <div
           role='img'
           aria-label={t(
-            'Multiple providers, through QiFlow, to your tools and apps'
+            'Multiple providers, through QiLiu, to your tools and apps'
           )}
           className='mt-6 flex flex-col items-center justify-center gap-3 lg:flex-row lg:gap-4'
         >
@@ -82,7 +82,7 @@ export function Features() {
             className='text-muted-foreground size-4 shrink-0 rotate-90 lg:rotate-0'
           />
           <div className='border-primary/25 bg-primary/5 text-primary rounded-xl border px-5 py-3 text-sm font-semibold'>
-            {t('QiFlow')}
+            {t('QiLiu')}
           </div>
           <ArrowRight
             aria-hidden='true'
@@ -211,13 +211,13 @@ export function Features() {
   return (
     <section
       className='relative z-10 px-6 py-24 md:py-32'
-      aria-label={t('QiFlow services')}
+      aria-label={t('QiLiu services')}
     >
       <div className='mx-auto max-w-6xl'>
         <AnimateInView className='mb-16 max-w-xl'>
           <p className='text-muted-foreground text-sm leading-relaxed'>
             {t(
-              'One clear path from model selection to tool setup, application calls, and usage tracking.'
+              'QiLiu API connects your tools and apps to multiple AI models through one API and lets you track usage.'
             )}
           </p>
         </AnimateInView>

@@ -16,15 +16,32 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 
-import { applyPageTitleToDom, applySystemTitleToDom } from '@/lib/dom-utils'
+import {
+  applyPageTitleToDom,
+  applySystemTitleToDom,
+  clearHomepageMetadata,
+} from '@/lib/dom-utils'
 import { getSystemName } from '@/stores/system-config-store'
 
-/** Keep the homepage SEO title across SPA navigation without changing other pages. */
-export function useHomepageTitle() {
-  useEffect(() => {
+import homepage from '../../../../index.html?raw'
+
+/** The production server omits homepage tags on direct visits to other routes. */
+export function useHomepageTitle(isDefaultHome: boolean | null = true) {
+  useLayoutEffect(() => {
+    // While checking for custom content, preserve the server's decision.
+    if (isDefaultHome === false) {
+      clearHomepageMetadata()
+    }
+    if (isDefaultHome && !document.head.querySelector('[data-home]')) {
+      const template = new DOMParser().parseFromString(homepage, 'text/html')
+      document.head.append(...template.head.querySelectorAll('[data-home]'))
+    }
     applySystemTitleToDom(getSystemName())
-    return () => applyPageTitleToDom(getSystemName())
-  }, [])
+    return () => {
+      clearHomepageMetadata()
+      applyPageTitleToDom(getSystemName())
+    }
+  }, [isDefaultHome])
 }

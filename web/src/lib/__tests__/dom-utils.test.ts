@@ -80,21 +80,39 @@ describe('system branding titles', () => {
   })
 })
 
+describe('document language', () => {
+  it('uses browser language tags when switching between supported languages', async () => {
+    const originalLanguage = document.documentElement.lang
+    const { default: i18n } = await import('@/i18n/config')
+    const previous = i18n.language
+    try {
+      await i18n.changeLanguage('zhCN')
+      expect(document.documentElement.lang).toBe('zh-CN')
+      await i18n.changeLanguage('en')
+      expect(document.documentElement.lang).toBe('en')
+    } finally {
+      await i18n.changeLanguage(previous)
+      document.documentElement.lang = originalLanguage
+      localStorage.removeItem('i18nextLng')
+    }
+  })
+})
+
 describe('static SEO assets', () => {
   it('provides the requested SEO and verification tags exactly once in the initial HTML', () => {
-    const title = '奇流 - 专业高效的 API 聚合与转发生态平台'
+    const title = '奇流API（QiLiu）- AI 大模型 API 聚合与中转平台'
     const description =
-      '奇流（QiLiu）提供稳定、高效的接口聚合、大模型调度与中转分发服务，助力开发者快速接入多模态 AI 能力与业务系统。'
+      '奇流API（QiLiu）是面向开发者的 AI 大模型 API 聚合与中转平台，通过统一接口接入多家大模型服务，支持应用开发、编程工具接入与用量管理，让 AI 应用开发更简单。'
     const meta = {
       title,
       description,
-      keywords: '奇流,QiLiu,奇流API,API接口,API聚合,接口转发生态',
+      keywords: '奇流,奇流API,QiLiu,QiLiu API,AI大模型API,API聚合,API中转',
       'baidu-site-verification': 'codeva-KmlPpZN5Om',
     }
     const openGraph = {
       'og:title': title,
       'og:description': description,
-      'og:url': 'https://qiliu.top',
+      'og:url': 'https://qiliu.top/',
       'og:type': 'website',
       'og:site_name': '奇流',
     }
@@ -125,11 +143,45 @@ describe('static SEO assets', () => {
     expect(scripts).toHaveLength(1)
     expect(JSON.parse(scripts[0].textContent || '')).toEqual({
       '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      name: '奇流',
-      alternateName: ['QiLiu', '奇流API'],
-      url: 'https://qiliu.top/',
+      '@graph': [
+        {
+          '@type': 'Organization',
+          '@id': 'https://qiliu.top/#organization',
+          name: '奇流',
+          alternateName: ['QiLiu', '奇流API', 'QiLiu API'],
+          url: 'https://qiliu.top/',
+        },
+        {
+          '@type': 'WebSite',
+          '@id': 'https://qiliu.top/#website',
+          name: '奇流',
+          alternateName: ['QiLiu', '奇流API', 'QiLiu API'],
+          url: 'https://qiliu.top/',
+          inLanguage: 'zh-CN',
+          publisher: { '@id': 'https://qiliu.top/#organization' },
+        },
+      ],
     })
+  })
+
+  it('provides a Chinese landing page and a single clean canonical without JS', () => {
+    const page = new DOMParser().parseFromString(template, 'text/html')
+    expect(page.documentElement.lang).toBe('zh-CN')
+    expect(page.querySelectorAll('link[rel="canonical"]')).toHaveLength(1)
+    expect(
+      page.querySelector('link[rel="canonical"]')?.getAttribute('href')
+    ).toBe('https://qiliu.top/')
+    expect(page.querySelector('main h1')?.textContent?.trim()).toBe(page.title)
+    expect(
+      Array.from(page.querySelectorAll('main h2'), (el) => el.textContent)
+    ).toEqual([
+      '多家模型，一处接入',
+      '常用工具，轻松配置',
+      '应用开发，接入有章',
+      '每次使用，清楚可查',
+      '三步，把模型接入你的工作流',
+    ])
+    expect(page.querySelector('main a')?.getAttribute('href')).toBe('/pricing')
   })
 
   it('allows crawling and advertises the public sitemap with a plain URL', () => {

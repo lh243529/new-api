@@ -16,6 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { readFileSync } from 'node:fs'
+
 import { act, render, screen, within } from '@testing-library/react'
 import { createInstance, type i18n } from 'i18next'
 import type { ReactNode } from 'react'
@@ -57,7 +59,7 @@ const expectedProviders = [
   { name: 'Google', icon: '/model/gemini.svg', monochrome: false },
 ]
 
-describe('QiFlow home service content', () => {
+describe('QiLiu home service content', () => {
   it('lists the six featured providers with local theme-aware icons', () => {
     render(
       <I18nextProvider i18n={translations}>
@@ -104,7 +106,7 @@ describe('QiFlow home service content', () => {
       expect(screen.getByRole('heading', { name })).toBeVisible()
     }
     const providerDiagram = screen.getByRole('img', {
-      name: 'Multiple providers, through QiFlow, to your tools and apps',
+      name: 'Multiple providers, through QiLiu, to your tools and apps',
     })
     expect(providerDiagram).toBeVisible()
     expect(
@@ -115,16 +117,17 @@ describe('QiFlow home service content', () => {
     expect(screen.getByText('Cherry Studio')).toBeVisible()
     expect(screen.getByText('CC Switch')).toBeVisible()
     expect(
-      screen.queryByText('QiFlow for your workflow')
+      screen.queryByText('QiLiu for your workflow')
     ).not.toBeInTheDocument()
     expect(
       screen.queryByText('Variety upstream. Flow in your hands.')
     ).not.toBeInTheDocument()
     expect(
-      screen.getByRole('region', { name: 'QiFlow services' })
+      screen.getByRole('region', { name: 'QiLiu services' })
     ).toHaveTextContent(
-      'One clear path from model selection to tool setup, application calls, and usage tracking.'
+      'QiLiu API connects your tools and apps to multiple AI models through one API and lets you track usage.'
     )
+    expect(document.body).not.toHaveTextContent('QiFlow')
     expect(document.body).not.toHaveTextContent(
       /Qwen|Llama|self-host|millisecond|Multi-region deployment|set up channels/i
     )
@@ -191,7 +194,7 @@ describe('QiFlow home service content', () => {
     expect(screen.queryByText('为你的工作流而来')).not.toBeInTheDocument()
     expect(screen.queryByText('奇在上游，流在你手')).not.toBeInTheDocument()
     expect(screen.getByRole('region', { name: '奇流服务' })).toHaveTextContent(
-      '从模型选择到工具配置、应用调用与用量管理，让每一步都有清晰的路径。'
+      '奇流（QiLiu）通过统一接口连接多家 AI 大模型，支持工具配置、应用接入和用量管理。'
     )
     expect(screen.getByRole('link', { name: /开始使用/ })).toHaveAttribute(
       'href',
@@ -201,6 +204,29 @@ describe('QiFlow home service content', () => {
       'href',
       '/pricing'
     )
+  })
+
+  it('keeps the static Chinese service descriptions and steps available after React takes over', async () => {
+    await translations.changeLanguage('zhCN')
+    render(
+      <I18nextProvider i18n={translations}>
+        <Features />
+        <HowItWorks />
+      </I18nextProvider>
+    )
+    const page = new DOMParser().parseFromString(
+      readFileSync('index.html', 'utf8'),
+      'text/html'
+    )
+    const copy = page.querySelectorAll('main p, main li')
+    expect(copy).toHaveLength(8)
+    for (const element of copy) {
+      expect(
+        screen.getByText(
+          (element.textContent ?? '').trim().replaceAll(/\s+/g, ' ')
+        )
+      ).toBeVisible()
+    }
   })
 
   it('retains the signup and pricing destinations for visitors', () => {
@@ -217,6 +243,15 @@ describe('QiFlow home service content', () => {
       'href',
       '/pricing'
     )
+  })
+
+  it('omits the price link from the final invitation when pricing is restricted', () => {
+    render(
+      <I18nextProvider i18n={translations}>
+        <CTA showPricing={false} />
+      </I18nextProvider>
+    )
+    expect(screen.queryByRole('link', { name: /View Pricing/ })).toBeNull()
   })
 
   it('hides the signup invitation when the user is already signed in', () => {

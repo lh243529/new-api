@@ -29,6 +29,7 @@ import { HeroParticleScene } from '../hero-particle-scene'
 interface HeroProps {
   className?: string
   isAuthenticated?: boolean
+  showPricing?: boolean
   meteorChannel?: MeteorInteractionChannel
 }
 
@@ -81,13 +82,15 @@ export function Hero(props: HeroProps) {
                 {t('Get Started')}
                 <ArrowRight className='ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
               </Button>
-              <Button
-                variant='outline'
-                className='border-border/50 hover:border-border hover:bg-muted/50 h-11 rounded-lg px-5 text-sm font-medium'
-                render={<Link to='/pricing' />}
-              >
-                {t('View Pricing')}
-              </Button>
+              {props.showPricing !== false && (
+                <Button
+                  variant='outline'
+                  className='border-border/50 hover:border-border hover:bg-muted/50 h-11 rounded-lg px-5 text-sm font-medium'
+                  render={<Link to='/pricing' />}
+                >
+                  {t('View Pricing')}
+                </Button>
+              )}
             </>
           )}
         </div>

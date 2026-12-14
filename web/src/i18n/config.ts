@@ -23,6 +23,7 @@ import { initReactI18next } from 'react-i18next'
 import {
   convertDetectedLanguage,
   INTERFACE_LANGUAGE_OPTIONS,
+  toIntlLocale,
 } from './languages'
 import en from './locales/en.json'
 import zhCN from './locales/zh.json'
@@ -31,6 +32,12 @@ export const resources = {
   en,
   zhCN,
 } as const
+
+i18n.on('languageChanged', (language) => {
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = toIntlLocale(language) ?? 'en'
+  }
+})
 
 i18n
   .use(LanguageDetector)
