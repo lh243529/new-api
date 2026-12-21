@@ -156,8 +156,12 @@ export function Wallet(props: WalletProps) {
     return selectedPaymentMethod?.type || getDefaultPaymentType(topupInfo)
   }, [selectedPaymentMethod, topupInfo])
 
+  const amountTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(amountTimer.current), [])
+
   // Handle preset selection
   const handleSelectPreset = (preset: PresetAmount) => {
+    window.clearTimeout(amountTimer.current)
     setTopupAmount(preset.value)
     setSelectedPreset(preset.value)
     calculatePaymentAmount(preset.value, getCurrentPaymentType())
@@ -167,11 +171,15 @@ export function Wallet(props: WalletProps) {
   const handleTopupAmountChange = (amount: number) => {
     setTopupAmount(amount)
     setSelectedPreset(null)
-    calculatePaymentAmount(amount, getCurrentPaymentType())
+    window.clearTimeout(amountTimer.current)
+    amountTimer.current = window.setTimeout(() => {
+      calculatePaymentAmount(amount, getCurrentPaymentType())
+    }, 500)
   }
 
   // Handle payment method selection
   const handlePaymentMethodSelect = async (method: PaymentMethod) => {
+    window.clearTimeout(amountTimer.current)
     setSelectedPaymentMethod(method)
     setSelectedWaffoMethodIndex(null)
     setPaymentLoading(method.type)
@@ -254,6 +262,7 @@ export function Wallet(props: WalletProps) {
     method: WaffoPayMethod,
     index: number
   ) => {
+    window.clearTimeout(amountTimer.current)
     const loadingKey = `waffo-${index}`
     setSelectedPaymentMethod({
       name: method.name,
