@@ -482,7 +482,7 @@ it('keeps preset selection and payment dispatch available and blocks duplicate p
     'sm:w-2/3',
     'justify-center'
   )
-  const amountInput = screen.getByRole('spinbutton', { name: 'Custom Amount' })
+  const amountInput = screen.getByRole('textbox', { name: 'Custom Amount' })
   const amountGroup = amountInput.closest('[data-slot="input-group"]')
   expect(amountGroup).toHaveClass('w-full', 'sm:w-1/2')
   expect(within(amountGroup as HTMLElement).getByText('$')).toBeVisible()
@@ -494,6 +494,12 @@ it('keeps preset selection and payment dispatch available and blocks duplicate p
   expect(onTopupAmountChange).toHaveBeenLastCalledWith(0)
   await user.type(amountInput, '7')
   expect(onTopupAmountChange).toHaveBeenLastCalledWith(7)
+  onTopupAmountChange.mockClear()
+  await user.keyboard('.')
+  expect(amountInput).toHaveDisplayValue('7')
+  await user.paste('0.5')
+  expect(amountInput).toHaveDisplayValue('7')
+  expect(onTopupAmountChange).not.toHaveBeenCalled()
   await user.click(screen.getByRole('button', { name: 'Alipay' }))
   expect(onPaymentMethodSelect).toHaveBeenCalledWith(onlineTopup.pay_methods[0])
   view.rerender(
@@ -503,7 +509,7 @@ it('keeps preset selection and payment dispatch available and blocks duplicate p
   )
   expect(screen.getByRole('button', { name: 'Alipay' })).toBeDisabled()
   expect(
-    screen.getByRole('spinbutton', { name: 'Custom Amount' })
+    screen.getByRole('textbox', { name: 'Custom Amount' })
   ).toHaveDisplayValue('7')
   await user.click(screen.getByRole('button', { name: 'Alipay' }))
   expect(onPaymentMethodSelect).toHaveBeenCalledOnce()

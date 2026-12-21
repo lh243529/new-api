@@ -122,11 +122,9 @@ export function RechargeFormCard({
   }, [topupAmount])
 
   const handleAmountChange = (value: string) => {
+    if (!/^\d*$/.test(value)) return
     setLocalAmount(value)
-    const numValue = Number.parseInt(value) || 0
-    if (numValue >= 0) {
-      onTopupAmountChange(numValue)
-    }
+    onTopupAmountChange(Number(value))
   }
 
   const hasConfigurableTopup =
@@ -327,10 +325,10 @@ export function RechargeFormCard({
                   </InputGroupAddon>
                   <InputGroupInput
                     id='topup-amount'
-                    type='number'
+                    type='text'
+                    inputMode='numeric'
                     value={localAmount}
                     onChange={(e) => handleAmountChange(e.target.value)}
-                    min={minTopup}
                     placeholder={t('Minimum {{amount}}', { amount: minTopup })}
                     aria-describedby='topup-amount-hint topup-payment-amount'
                     className='h-full min-w-0 text-base sm:text-lg'
