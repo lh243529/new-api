@@ -140,7 +140,7 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
               <StatusBadge
                 label={`${t('User ID')} ${profile.id}`}
                 variant='info'
-                copyText={String(profile.id)}
+                copyText={`ID ${profile.id}`}
               />
             </div>
 
